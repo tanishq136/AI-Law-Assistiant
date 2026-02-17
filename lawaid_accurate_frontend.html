@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚖️ LawAid - Legal Reasoning System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 25px;
+            padding: 25px 15px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            font-size: 1.15rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .query-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 28px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .query-input-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 0;
+        }
+
+        #queryInput {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid #cbd5e0;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            transition: all 0.25s ease;
+            background: white;
+        }
+
+        #queryInput:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.1);
+        }
+
+        #analyzeBtn {
+            padding: 16px 36px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        #analyzeBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(42, 82, 152, 0.35);
+        }
+
+        #analyzeBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .output-section {
+            padding: 32px;
+            max-height: calc(100vh - 300px);
+            overflow-y: auto;
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 70px 20px;
+        }
+
+        .spinner {
+            width: 56px;
+            height: 56px;
+            border: 5px solid #f0f0f0;
+            border-top: 5px solid #2a5298;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 24px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-container {
+            text-align: center;
+            padding: 70px 20px;
+            color: #718096;
+        }
+
+        .empty-icon {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+        }
+
+        .section-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 20px 26px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-content {
+            padding: 28px;
+        }
+
+        .query-banner {
+            background: linear-gradient(to right, #edf2f7, #e2e8f0);
+            padding: 18px 24px;
+            border-radius: 10px;
+            margin-bottom: 26px;
+            border-left: 5px solid #2a5298;
+            font-size: 1.08rem;
+        }
+
+        .query-label {
+            font-weight: 700;
+            color: #2a5298;
+            margin-right: 10px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #2a5298;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-title {
+            font-size: 0.88rem;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e3c72;
+        }
+
+        .divider-line {
+            height: 2px;
+            background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+            margin: 28px 0;
+        }
+
+        .subsection-header {
+            font-size: 1.2rem;
+            font-weight: 650;
+            color: #1e3c72;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .evidence-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            border-left: 4px solid #48bb78;
+            transition: all 0.2s ease;
+        }
+
+        .evidence-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: translateX(4px);
+        }
+
+        .evidence-text {
+            line-height: 1.75;
+            color: #2d3748;
+            margin-bottom: 14px;
+            font-size: 1.02rem;
+        }
+
+        .evidence-meta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 0.92rem;
+        }
+
+        .meta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            color: #4a5568;
+        }
+
+        .score-badge {
+            padding: 6px 14px;
+            background: linear-gradient(135deg, #e6fffa, #b2f5ea);
+            color: #047857;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .tag {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            color: #3730a3;
+            border-radius: 20px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .tag:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(67, 56, 202, 0.2);
+        }
+
+        .hierarchy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .hierarchy-item {
+            background: #f7fafc;
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .hierarchy-item-title {
+            font-weight: 650;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        .hierarchy-item-value {
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .llm-output {
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            padding: 28px;
+            border-radius: 10px;
+            line-height: 1.85;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #2d3748;
+            font-size: 1.02rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #a0aec0;
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .query-input-container {
+                flex-direction: column;
+            }
+            
+            .stats-row, .hierarchy-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>⚖️ LawAid</h1>
+            <div class="subtitle">AI Law-Reasoning</div>
+        </div>
+
+        <div class="main-card">
+            <div class="query-section">
+                <div class="query-input-container">
+                    <input 
+                        type="text" 
+                        id="queryInput" 
+                        placeholder="🔎 Enter your legal query..."
+                    />
+                    <button id="analyzeBtn">Analyze</button>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <div id="emptyState" class="empty-container">
+                    <div class="empty-icon">🔍</div>
+                    <h3>Ready to Analyze Legal Queries</h3>
+                    <p style="margin-top: 10px;">Enter a legal question to get started</p>
+                </div>
+
+                <div id="loadingState" class="loading-container hidden">
+                    <div class="spinner"></div>
+                    <p style="font-size: 1.1rem; color: #4a5568;">Analyzing legal query and generating reasoning...</p>
+                </div>
+
+                <div id="resultsContainer" class="hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const queryInput = document.getElementById('queryInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        analyzeBtn.addEventListener('click', handleAnalyze);
+        queryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleAnalyze();
+        });
+
+        function handleAnalyze() {
+            const query = queryInput.value.trim();
+            if (!query) return;
+
+            showLoading();
+
+            // Simulate API call - Replace with actual backend endpoint
+            setTimeout(() => {
+                const mockData = generateMockData(query);
+                displayResults(mockData);
+            }, 1500);
+        }
+
+        function showLoading() {
+            emptyState.classList.add('hidden');
+            resultsContainer.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            analyzeBtn.disabled = true;
+        }
+
+        function generateMockData(query) {
+            return {
+                query: query,
+                retrieval_results: [
+                    {
+                        text: "Section 41 of the Code of Criminal Procedure (CrPC) empowers police officers to arrest without warrant any person who has been concerned in any cognizable offence, or against whom a reasonable complaint has been made, or credible information has been received, or a reasonable suspicion exists, of his having been so concerned. This provision is fundamental to police arrest powers in India.",
+                        legal_score: 5,
+                        faiss_score: 0.95,
+                        acts: ["crpc"],
+                        sections: ["41"],
+                        citations: [],
+                        source: "faiss_index"
+                    },
+                    {
+                        text: "Section 436 CrPC deals with bail in bailable offences. When any person other than a person accused of a non-bailable offence is arrested or detained without warrant by an officer in charge of a police station, or appears or is brought before a Court, and is prepared at any time while under arrest or detention to give bail, such person shall be released on bail.",
+                        legal_score: 5,
+                        faiss_score: 0.89,
+                        acts: ["crpc"],
+                        sections: ["436"],
+                        citations: [],
+                        source: "faiss_index"
+                    },
+                    {
+                        text: "Section 437 CrPC provides for bail in cases of non-bailable offences. When any person accused of, or suspected of, the commission of any non-bailable offence is arrested or detained without warrant by an officer in charge of a police station or appears or is brought before a Court other than the High Court or Court of Session, he may be released on bail.",
+                        legal_score: 5,
+                        faiss_score: 0.85,
+                        acts: ["crpc"],
+                        sections: ["437"],
+                        citations: [],
+                        source: "faiss_index"
+                    }
+                ],
+                hierarchy_analysis: {
+                    domains_detected: ["criminal", "procedural"],
+                    all_sections_detected: ["41", "436", "437"],
+                    criminal_severity: {},
+                    civil_remedies: {},
+                    procedural_stage: {},
+                    constitutional_relevance: [],
+                    cross_domain_conflict: false,
+                    confidence_score: 0.8
+                },
+                llm_response: `LLM RESPONSE (PLACEHOLDER)
+
+You are LawAid, an advanced legal reasoning system.
+
+Rules:
+- Use ONLY the retrieved evidence.
+- Do NOT invent sections.
+- If hierarchy exists, explain escalation or classification clearly.
+- If cross_domain_conflict is true, explain interaction between domains.
+- Maintain contextual continuity unless context shift is noted.
+
+USER QUERY:
+${query}
+
+STRUCTURED LEGAL HIERARCHY:
+The query falls within criminal and procedural domains with 80% confidence.
+Detected sections: 41, 436, 437 from CrPC.
+
+RETRIEVED LEGAL EVIDENCE:
+Based on the retrieved evidence, the legal framework governing this query involves multiple sections of the Criminal Procedure Code (CrPC). The primary provision addresses police arrest powers, while related sections deal with bail procedures and safeguards for the accused.
+
+LEGAL ANALYSIS:
+The evidence shows that police have specific powers under Section 41 CrPC to arrest without warrant in cognizable offences. This is balanced by procedural safeguards including bail provisions under Sections 436 and 437 for bailable and non-bailable offences respectively.`
+            };
+        }
+
+        function displayResults(data) {
+            loadingState.classList.add('hidden');
+            analyzeBtn.disabled = false;
+
+            const html = `
+                <div class="query-banner">
+                    <span class="query-label">🔎 Legal Query:</span>
+                    <span>${escapeHtml(data.query)}</span>
+                </div>
+
+                <!-- RETRIEVAL RESULTS -->
+                <div class="section-card">
+                    <div class="card-header">
+                        📚 Legal Evidence Retrieval
+                    </div>
+                    <div class="card-content">
+                        <div class="stats-row">
+                            <div class="stat-box">
+                                <div class="stat-title">Evidence Retrieved</div>
+                                <div class="stat-number">${data.retrieval_results.length}</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-title">Avg Legal Score</div>
+                                <div class="stat-number">${calculateAvgScore(data.retrieval_results).toFixed(1)}</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-title">Avg FAISS Score</div>
+                                <div class="stat-number">${calculateAvgFaiss(data.retrieval_results).toFixed(2)}</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-title">Source</div>
+                                <div class="stat-number" style="font-size: 1.1rem;">FAISS Index</div>
+                            </div>
+                        </div>
+
+                        <div class="divider-line"></div>
+
+                        <div class="subsection-header">📖 Retrieved Legal Evidence</div>
+                        ${data.retrieval_results.map((item, idx) => `
+                            <div class="evidence-item">
+                                <div class="evidence-text">${escapeHtml(item.text)}</div>
+                                <div class="evidence-meta">
+                                    <span class="meta-badge">📄 Evidence #${idx + 1}</span>
+                                    <span class="score-badge">Legal Score: ${item.legal_score}</span>
+                                    <span class="meta-badge">🎯 FAISS: ${item.faiss_score.toFixed(2)}</span>
+                                    ${item.acts.length > 0 ? `<span class="meta-badge">📜 Acts: ${item.acts.join(', ').toUpperCase()}</span>` : ''}
+                                    ${item.sections.length > 0 ? `<span class="meta-badge">§ Sections: ${item.sections.join(', ')}</span>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- HIERARCHY ANALYSIS -->
+                <div class="section-card">
+                    <div class="card-header">
+                        🏛️ Legal Hierarchy Analysis
+                    </div>
+                    <div class="card-content">
+                        <div class="stats-row">
+                            <div class="stat-box">
+                                <div class="stat-title">Confidence Score</div>
+                                <div class="stat-number">${(data.hierarchy_analysis.confidence_score * 100).toFixed(0)}%</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-title">Domains Detected</div>
+                                <div class="stat-number">${data.hierarchy_analysis.domains_detected.length}</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-title">Sections Found</div>
+                                <div class="stat-number">${data.hierarchy_analysis.all_sections_detected.length}</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-title">Cross-Domain Conflict</div>
+                                <div class="stat-number" style="font-size: 1.1rem;">${data.hierarchy_analysis.cross_domain_conflict ? 'Yes' : 'No'}</div>
+                            </div>
+                        </div>
+
+                        <div class="divider-line"></div>
+
+                        <div class="subsection-header">🏷️ Detected Legal Domains</div>
+                        <div class="tag-container">
+                            ${data.hierarchy_analysis.domains_detected.map(domain => 
+                                `<span class="tag">${domain.charAt(0).toUpperCase() + domain.slice(1)}</span>`
+                            ).join('')}
+                        </div>
+
+                        ${data.hierarchy_analysis.all_sections_detected.length > 0 ? `
+                            <div style="margin-top: 24px;">
+                                <div class="subsection-header">📋 All Sections Detected</div>
+                                <div class="tag-container">
+                                    ${data.hierarchy_analysis.all_sections_detected.map(sec => 
+                                        `<span class="tag">Section ${sec}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="divider-line"></div>
+
+                        <div class="subsection-header">📊 Hierarchy Structure</div>
+                        <div class="hierarchy-grid">
+                            <div class="hierarchy-item">
+                                <div class="hierarchy-item-title">Criminal Severity</div>
+                                <div class="hierarchy-item-value">
+                                    ${Object.keys(data.hierarchy_analysis.criminal_severity).length > 0 
+                                        ? JSON.stringify(data.hierarchy_analysis.criminal_severity, null, 2) 
+                                        : 'Not applicable'}
+                                </div>
+                            </div>
+                            <div class="hierarchy-item">
+                                <div class="hierarchy-item-title">Civil Remedies</div>
+                                <div class="hierarchy-item-value">
+                                    ${Object.keys(data.hierarchy_analysis.civil_remedies).length > 0 
+                                        ? JSON.stringify(data.hierarchy_analysis.civil_remedies, null, 2) 
+                                        : 'Not applicable'}
+                                </div>
+                            </div>
+                            <div class="hierarchy-item">
+                                <div class="hierarchy-item-title">Procedural Stage</div>
+                                <div class="hierarchy-item-value">
+                                    ${Object.keys(data.hierarchy_analysis.procedural_stage).length > 0 
+                                        ? JSON.stringify(data.hierarchy_analysis.procedural_stage, null, 2) 
+                                        : 'Not specified'}
+                                </div>
+                            </div>
+                            <div class="hierarchy-item">
+                                <div class="hierarchy-item-title">Constitutional Relevance</div>
+                                <div class="hierarchy-item-value">
+                                    ${data.hierarchy_analysis.constitutional_relevance.length > 0 
+                                        ? data.hierarchy_analysis.constitutional_relevance.join(', ') 
+                                        : 'None detected'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LLM RESPONSE -->
+                <div class="section-card">
+                    <div class="card-header">
+                        🧠 Final LLM Legal Explanation
+                    </div>
+                    <div class="card-content">
+                        <div class="llm-output">${escapeHtml(data.llm_response)}</div>
+                    </div>
+                </div>
+            `;
+
+            resultsContainer.innerHTML = html;
+            resultsContainer.classList.remove('hidden');
+        }
+
+        function calculateAvgScore(results) {
+            if (results.length === 0) return 0;
+            const sum = results.reduce((acc, item) => acc + item.legal_score, 0);
+            return sum / results.length;
+        }
+
+        function calculateAvgFaiss(results) {
+            if (results.length === 0) return 0;
+            const sum = results.reduce((acc, item) => acc + item.faiss_score, 0);
+            return sum / results.length;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
